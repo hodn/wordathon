@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import Chip from '@mui/material/Chip';
@@ -13,6 +13,7 @@ export default function Gameplay(props) {
     const [definition, setDefinition] = useState(null);
     const [evaluations, setEvaluations] = useState([]);
     const [pressedLetters, setPressedLetters] = useState([]);
+    const definitionTimer = useRef(null);
 
     // Modern style object for sx prop
     const styles = {
@@ -56,7 +57,9 @@ export default function Gameplay(props) {
     useEffect(() => {
         socket.on("evaluationReply", (reply) => {
             setDefinition(reply.definitions ? reply.definitions[0] : "");
-            setTimeout(() => setDefinition(null), 3000);
+            // Restart the timer so an earlier reply doesn't hide this definition early
+            clearTimeout(definitionTimer.current);
+            definitionTimer.current = setTimeout(() => setDefinition(null), 3000);
             // One chip per word: a word can come back more than once (double tap on Send,
             // re-submitting it, or re-submitting after a reconnect gave us a new player ID).
             // Keep the first chip, upgrading its result if a later reply is better.
@@ -71,16 +74,20 @@ export default function Gameplay(props) {
         });
 
         // Cleanup listener on unmount
-        return () => socket.off("evaluationReply");
+        return () => {
+            socket.off("evaluationReply");
+            clearTimeout(definitionTimer.current);
+        };
     }, [socket]);
 
+    // Clear the board when a round ends and when a new one starts. Keying on the round
+    // number too covers a client that missed the end-of-round update (e.g. while
+    // reconnecting) and would otherwise keep last round's words and pressed letters.
     useEffect(() => {
-        if (!room.inRound) {
-            setEvaluations([]);
-            setWord("");
-            setPressedLetters([]);
-        }
-    }, [room.inRound]);
+        setEvaluations([]);
+        setWord("");
+        setPressedLetters([]);
+    }, [room.inRound, room.round]);
 
     const addLetter = (index) => {
         setWord(`${word}${room.roundLetters[index]}`);
