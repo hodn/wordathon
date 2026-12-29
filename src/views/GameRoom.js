@@ -103,11 +103,16 @@ export default function GameRoom() {
       navigate("/");
     });
 
+    // The first connect is covered by the emits above (they are buffered until connected).
+    // Re-registering on it too would register the player twice and, with a stale roomID
+    // in sessionStorage, also join the previous room before creating the new one.
+    let hasConnectedBefore = false;
     socketRef.current.on("connect", () => {
       setIsConnecting(false);
       setIsSocketConnected(true);
       setLostConnection(false);
-      reRegisterPlayer(); // Ensure server knows who we are after a reconnect
+      if (hasConnectedBefore) reRegisterPlayer(); // Ensure server knows who we are after a reconnect
+      hasConnectedBefore = true;
     });
 
     socketRef.current.on("disconnect", (reason) => {
