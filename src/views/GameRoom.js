@@ -59,6 +59,16 @@ function RoundBanner({ room, playerID }) {
   );
 }
 
+// Secret that lets the server recognise this tab as the same player after a reconnect
+function getSessionToken() {
+  let token = sessionStorage.getItem('sessionToken');
+  if (!token) {
+    token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+    sessionStorage.setItem('sessionToken', token);
+  }
+  return token;
+}
+
 export default function GameRoom() {
   const socketRef = useRef();
   const location = useLocation();
@@ -68,6 +78,7 @@ export default function GameRoom() {
   const [lostConnection, setLostConnection] = useState(false);
   const [isConnecting, setIsConnecting] = useState(true);
   const [isSocketConnected, setIsSocketConnected] = useState(false);
+  const [sessionPlayerID, setSessionPlayerID] = useState(null);
   const [disconnectReason, setDisconnectReason] = useState("");
 
   // Helper to re-register the player on the server
@@ -86,6 +97,7 @@ export default function GameRoom() {
     
     // 1. Setup Socket with robust reconnection settings
     socketRef.current = io(apiUrl, {
+      auth: { token: getSessionToken() },
       reconnectionAttempts: 25,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
@@ -98,7 +110,13 @@ export default function GameRoom() {
     }, 4 * 60 * 1000);
 
     // 2. Persistent Identity Logic
-    if (location.state?.playerName) {
+    // location.state survives a page reload (iOS reloads background tabs), so a host who
+    // already created their room from this history entry must rejoin it, not create another.
+    let isCreatingRoom = false;
+    const alreadyCreatedRoom =
+      sessionStorage.getItem('createdRoomKey') === location.key && sessionStorage.getItem('roomID');
+
+    if (location.state?.playerName && !alreadyCreatedRoom) {
       // New Join/Create: Save to storage
       sessionStorage.setItem('playerName', location.state.playerName);
       if (location.state.roomID) sessionStorage.setItem('roomID', location.state.roomID);
@@ -108,6 +126,7 @@ export default function GameRoom() {
         socketRef.current.emit("joinRoom", location.state.roomID);
       } else {
         socketRef.current.emit("createRoom");
+        isCreatingRoom = true;
       }
     } else {
       // Potential Reconnect: Check storage
@@ -123,6 +142,9 @@ export default function GameRoom() {
     }
 
     // 3. Socket Event Listeners
+    // Our player ID, which unlike the socket ID survives reconnects
+    socketRef.current.on("session", setSessionPlayerID);
+
     socketRef.current.on("updateRoom", (roomState) => {
       if (!roomState) {
         sessionStorage.removeItem('roomID');
@@ -131,6 +153,7 @@ export default function GameRoom() {
       }
       // Capture the roomID once the room is created/joined
       if (roomState?.ID) sessionStorage.setItem('roomID', roomState.ID);
+      if (isCreatingRoom) sessionStorage.setItem('createdRoomKey', location.key);
       setRoom(roomState);
       setLostConnection(false); // Clear error on successful update
     });
@@ -183,7 +206,7 @@ export default function GameRoom() {
 
   const emitStart = (settings) => socketRef.current.emit("startGame", settings);
   const emitRestart = () => socketRef.current.emit("restartGame");
-  const playerID = socketRef.current?.id;
+  const playerID = sessionPlayerID || socketRef.current?.id;
 
   const connectionAlert = lostConnection && (
     <Alert severity="warning" sx={{ mx: 2, mt: 1.5 }}>
