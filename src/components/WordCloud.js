@@ -1,10 +1,20 @@
 import React, { useMemo } from 'react';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Tooltip from '@mui/material/Tooltip';
-import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
+import CheckCircleOutlineRounded from '@mui/icons-material/CheckCircleOutlineRounded';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
+import { tokens, fonts, sectionCard, ease } from '../theme';
+
+// Unique long words get the solid brand chip, unique short ones the tint,
+// words several players found the orange tint, and 3-letter words stay neutral.
+const chipStyle = (word) => {
+    if (word.count > 1) return { bg: tokens.secondaryTint, fg: tokens.onSecondaryTint, border: tokens.secondaryTint, badge: '#fff' };
+    if (word.text.length > 4) return { bg: tokens.cyan, fg: '#fff', border: tokens.cyan, badge: '#fff', badgeFg: tokens.onPrimaryTint };
+    if (word.text.length > 3) return { bg: tokens.primaryTint, fg: tokens.onPrimaryTint, border: tokens.primaryTint, badge: '#fff' };
+    return { bg: tokens.surfaceLow, fg: tokens.inkVariant, border: tokens.hairline, badge: '#fff' };
+};
 
 export default function WordCloud(props) {
     const { room, socket, playerID } = props;
@@ -87,135 +97,112 @@ export default function WordCloud(props) {
         if (socket) socket.emit("forceStartNextRound");
     };
 
+    const tooltipProps = { arrow: true, placement: 'top', enterTouchDelay: 0, leaveTouchDelay: 3000 };
+
     return (
-        <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 2 }}>
-                <Typography variant='h6'>
-                    {isGameEnded ? "Game Summary" : "Found words"}
-                </Typography>
-                {!isGameEnded && (
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                        {room.ownerID === playerID && (
-                            <Button variant="outlined" color="secondary" onClick={handleForceStart}>
-                                Force Start
-                            </Button>
-                        )}
-                        <Button 
-                            variant="contained" 
-                            color={isReady ? "success" : "primary"} 
-                            onClick={handleReady}
-                        >
-                            {isReady ? "Ready ✅" : "Ready"}
-                        </Button>
-                    </Box>
-                )}
-            </Box>
-            
-            {words.length > 0 ? (
-                <Stack 
-                    direction="row" 
-                    spacing={1} 
-                    useFlexGap 
-                    flexWrap="wrap" 
-                    justifyContent="center"
-                    sx={{ p: 1 }}
-                >
-                    {words.map((word) => (
-                        <Chip
-                            key={word.text}
-                            color={word.text.length > 4 ? "primary" : "default"}
-                            variant={word.count > 1 ? "filled" : "outlined"}
-                            sx={{ 
-                                fontSize: word.text.length > 4 ? '1.05rem' : '0.9rem',
-                                fontWeight: word.text.length > 4 ? 'bold' : 'normal',
-                                m: 0.6,
-                                height: 'auto',
-                                py: 0.4,
-                                '& .MuiChip-label': {
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: 1,
-                                    px: 1.2
-                                }
-                            }}
-                            label={
-                                <>
-                                    <Tooltip 
-                                        title={word.definition || "No definition available"} 
-                                        arrow 
-                                        placement="top"
-                                        enterTouchDelay={0}
-                                        leaveTouchDelay={3000}
-                                    >
-                                        <Box 
-                                            component="span" 
-                                            sx={{ 
-                                                cursor: 'pointer',
-                                                display: 'inline-flex',
-                                                alignItems: 'center'
-                                            }}
+        <>
+            <Box component="section" sx={sectionCard}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1.5, gap: 1 }}>
+                    <Typography variant="h5" component="h2">
+                        {isGameEnded ? 'All Words' : 'Found Words'}
+                    </Typography>
+                    {words.length > 0 && (
+                        <Typography variant="caption" sx={{ color: tokens.inkVariant }}>Tap a word for its definition</Typography>
+                    )}
+                </Box>
+
+                {words.length > 0 ? (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                        {words.map((word) => {
+                            const c = chipStyle(word);
+                            return (
+                                <Box
+                                    key={word.text}
+                                    sx={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 1,
+                                        pl: 1.5,
+                                        pr: 0.75,
+                                        height: 32,
+                                        borderRadius: 9999,
+                                        bgcolor: c.bg,
+                                        color: c.fg,
+                                        border: `1px solid ${c.border}`,
+                                        animation: `wa-enter 200ms ${ease}`,
+                                    }}
+                                >
+                                    <Tooltip title={word.definition || "No definition available"} {...tooltipProps}>
+                                        <Box
+                                            component="span"
+                                            sx={{ cursor: 'pointer', fontWeight: 700, fontSize: word.text.length > 3 ? 14 : 13, letterSpacing: '0.6px', textTransform: 'uppercase' }}
                                         >
                                             {word.text}
                                         </Box>
                                     </Tooltip>
-
-                                    <Tooltip 
+                                    <Tooltip
                                         title={
-                                            <Box sx={{ p: 0.5, textAlign: 'center' }}>
-                                                <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 0.2 }}>
-                                                    {word.playerNames.length === 1 ? 'Entered by:' : `Entered by (${word.playerNames.length}):`}
-                                                </Typography>
-                                                <Typography variant="body2" sx={{ fontSize: '0.85rem' }}>
-                                                    {word.playerNames.join(', ')}
-                                                </Typography>
+                                            <Box sx={{ textAlign: 'center' }}>
+                                                <Box sx={{ fontWeight: 700, fontSize: 12 }}>
+                                                    {word.playerNames.length === 1 ? 'Entered by' : `Entered by (${word.playerNames.length})`}
+                                                </Box>
+                                                <Box sx={{ fontSize: 13 }}>{word.playerNames.join(', ')}</Box>
                                             </Box>
                                         }
-                                        arrow 
-                                        placement="top"
-                                        enterTouchDelay={0}
-                                        leaveTouchDelay={3000}
+                                        {...tooltipProps}
                                     >
                                         <Box
                                             component="span"
                                             onClick={(e) => e.stopPropagation()}
-                                            sx={{ 
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                minWidth: '22px',
-                                                height: '22px',
-                                                borderRadius: '11px',
-                                                px: 0.6,
-                                                fontSize: '0.75rem',
-                                                fontWeight: 'bold',
-                                                bgcolor: word.count > 1 
-                                                    ? 'rgba(255, 255, 255, 0.35)' 
-                                                    : 'rgba(0, 0, 0, 0.1)',
-                                                color: 'inherit',
+                                            aria-label={`Found by ${word.count}`}
+                                            sx={{
+                                                minWidth: 20,
+                                                height: 20,
+                                                px: 0.5,
+                                                borderRadius: 9999,
+                                                display: 'grid',
+                                                placeItems: 'center',
+                                                bgcolor: c.badge,
+                                                color: c.badgeFg || c.fg,
+                                                fontFamily: fonts.mono,
+                                                fontWeight: 700,
+                                                fontSize: 12,
                                                 cursor: 'pointer',
-                                                transition: 'transform 0.15s, background-color 0.15s',
-                                                '&:hover': {
-                                                    transform: 'scale(1.2)',
-                                                    bgcolor: word.count > 1 
-                                                        ? 'rgba(255, 255, 255, 0.55)' 
-                                                        : 'rgba(0, 0, 0, 0.2)',
-                                                }
                                             }}
                                         >
                                             {word.count}
                                         </Box>
                                     </Tooltip>
-                                </>
-                            }
-                        />
-                    ))}
-                </Stack>
-            ) : (
-                <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'text.secondary', textAlign: 'center', py: 2 }}>
-                    No words were found yet.
-                </Typography>
+                                </Box>
+                            );
+                        })}
+                    </Box>
+                ) : (
+                    <Typography variant="body2" sx={{ color: tokens.inkVariant, textAlign: 'center', py: 2 }}>
+                        No words were found this round.
+                    </Typography>
+                )}
+            </Box>
+
+            {!isGameEnded && (
+                <Box sx={{ display: 'flex', gap: 1.5 }}>
+                    {room.ownerID === playerID && (
+                        <Button variant="outlined" size="large" onClick={handleForceStart} sx={{ flexShrink: 0 }}>
+                            Force Start
+                        </Button>
+                    )}
+                    <Button
+                        variant={isReady ? 'outlined' : 'contained'}
+                        size="large"
+                        fullWidth
+                        onClick={handleReady}
+                        startIcon={isReady ? <CheckCircleRounded sx={{ color: tokens.primary }} /> : <CheckCircleOutlineRounded />}
+                        sx={isReady ? { bgcolor: tokens.primaryTint, borderColor: tokens.primaryTint, color: tokens.onPrimaryTint, '&:hover': { bgcolor: tokens.primaryTint, borderColor: tokens.cyan } } : undefined}
+                    >
+                        {isReady ? 'Ready! Waiting for others' : 'Ready!'}
+                    </Button>
+                </Box>
             )}
-        </Box>
+        </>
     );
 }
-

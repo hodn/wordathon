@@ -1,17 +1,16 @@
 import React from 'react';
 import LinearProgress from '@mui/material/LinearProgress';
 import { styled } from '@mui/material/styles';
+import { tokens } from '../theme';
 
-// This replaces the const styles and withStyles wrapper
-const CustomizedProgress = styled(LinearProgress)(({ theme }) => ({
-  backgroundColor: 'grey',
+const CustomizedProgress = styled(LinearProgress)(() => ({
+  height: 3,
+  backgroundColor: tokens.secondaryTint,
   '& .MuiLinearProgress-bar': {
-    backgroundColor: '#ff3d00',
+    backgroundColor: tokens.orange,
   },
 }));
 
-const ColoredLinearProgress = (props) => {
-  return <CustomizedProgress {...props} />;
-};
+const ColoredLinearProgress = (props) => <CustomizedProgress {...props} />;
 
 export default ColoredLinearProgress;

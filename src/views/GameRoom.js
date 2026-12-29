@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { useLocation, useNavigate } from "react-router-dom"; 
-import Grid from '@mui/material/Grid';
-import Card from '@mui/material/Card';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
+import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
 
 import GameParameters from "../components/GameParameters";
 import ScoreBoard from '../components/ScoreBoard';
@@ -13,14 +14,50 @@ import InviteLinkCard from '../components/InviteLinkCard';
 import WordCloud from '../components/WordCloud';
 import ColoredLinearProgress from '../components/ColoredLinearProgress';
 import EndDialog from '../components/EndDialog';
-import TopBar from '../components/TopBar';
+import TopBar, { roomStatus } from '../components/TopBar';
+import { tokens, ease } from '../theme';
+import { sortedPlayers, isGameOver } from '../game';
 
-const cardStyle = {
-  padding: '20px',
-  marginBottom: '15px',
-  marginLeft: '15px',
-  marginRight: '15px'
-};
+function RoundBanner({ room, playerID }) {
+  const players = sortedPlayers(room);
+  const leader = players[0];
+  const tie = players.length > 1 && players[1].points === leader?.points;
+  const gameOver = isGameOver(room);
+  let headline = 'Round complete';
+  if (leader) {
+    if (tie) headline = 'Tied at the top!';
+    else if (leader.ID === playerID) headline = gameOver ? 'You win!' : 'You lead!';
+    else headline = gameOver ? `${leader.name} wins!` : `${leader.name} leads!`;
+  }
+
+  return (
+    <Box
+      sx={{
+        p: 2,
+        borderRadius: '18px',
+        bgcolor: tokens.cyan,
+        color: '#fff',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 2,
+        animation: `wa-enter 240ms ${ease}`,
+      }}
+    >
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="overline" component="div" sx={{ opacity: 0.9 }}>
+          {gameOver ? `Match complete • ${room.settings.numberOfRounds} rounds` : `Round ${room.round} complete`}
+        </Typography>
+        <Typography variant="h2" component="h1" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {headline}
+        </Typography>
+      </Box>
+      <Box sx={{ flexShrink: 0, width: 48, height: 48, borderRadius: 9999, bgcolor: tokens.secondary, display: 'grid', placeItems: 'center' }}>
+        <EmojiEventsOutlined />
+      </Box>
+    </Box>
+  );
+}
 
 export default function GameRoom() {
   const socketRef = useRef();
@@ -146,66 +183,56 @@ export default function GameRoom() {
 
   const emitStart = (settings) => socketRef.current.emit("startGame", settings);
   const emitRestart = () => socketRef.current.emit("restartGame");
+  const playerID = socketRef.current?.id;
+
+  const connectionAlert = lostConnection && (
+    <Alert severity="warning" sx={{ mx: 2, mt: 1.5 }}>
+      <AlertTitle>Connection unstable</AlertTitle>
+      Reconnecting… (reason: {disconnectReason}). If you switched apps, the game will resume shortly.
+    </Alert>
+  );
+
+  // Live round: full-screen HUD + letter tray, no brand bar
+  if (room && room.round > 0 && room.inRound) {
+    return (
+      <Box sx={{ position: 'relative' }}>
+        {isConnecting && <Box sx={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 20 }}><ColoredLinearProgress /></Box>}
+        {lostConnection && <Box sx={{ position: 'fixed', top: 64, left: 0, right: 0, zIndex: 20 }}>{connectionAlert}</Box>}
+        <Gameplay room={room} socket={socketRef.current} playerID={playerID} />
+      </Box>
+    );
+  }
 
   return (
-    <div>
-      <TopBar room={room} />
+    <Box sx={{ minHeight: '100dvh' }}>
+      <TopBar status={roomStatus(room)} />
       {isConnecting && <ColoredLinearProgress />}
+      {connectionAlert}
 
-      {lostConnection && (
-        <Alert severity="warning" sx={{ marginBottom: 2 }}>
-          <AlertTitle>Connection unstable</AlertTitle>
-          <p>Attempting to reconnect... (Reason: {disconnectReason})</p>
-          <p>If you switched apps, the game will resume shortly.</p>
-        </Alert>
-      )}
+      <Box sx={{ maxWidth: 480, mx: 'auto', px: 2, py: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {!room && (
+          <Typography variant="body2" sx={{ textAlign: 'center', color: tokens.inkVariant, py: 6 }}>
+            Joining the room…
+          </Typography>
+        )}
 
-      <Grid container justifyContent="center" alignItems="stretch">
-        <Grid item xs={12}>
-          {room && room.round > 0 && (
-            <Card sx={cardStyle}>
-              <Gameplay room={room} socket={socketRef.current} />
-            </Card>
-          )}
-        </Grid>
+        {room && room.round === 0 && (
+          <>
+            <InviteLinkCard room={room} />
+            {isSocketConnected && <ScoreBoard room={room} playerID={playerID} emitRestart={emitRestart} />}
+            {isSocketConnected && playerID === room.ownerID && <GameParameters room={room} emitStart={emitStart} />}
+          </>
+        )}
 
-        <Grid item xs={12}>
-          {room && room.round > 0 && !room.inRound && isSocketConnected && (
-            <Card sx={cardStyle}>
-              <WordCloud room={room} socket={socketRef.current} playerID={socketRef.current?.id} />
-            </Card>
-          )}
-        </Grid>
-
-        <Grid item xs={12} md={4}>
-          {room && room.round === 0 && (
-            <Card sx={cardStyle}>
-              <InviteLinkCard room={room} />
-            </Card>
-          )}
-        </Grid>
-
-        <Grid item xs={12} md={4}>
-          {room && isSocketConnected && (
-            <Card sx={cardStyle}>
-              <ScoreBoard 
-                room={room} 
-                playerID={socketRef.current?.id} 
-                emitRestart={emitRestart} 
-              />
-            </Card>
-          )}
-        </Grid>
-
-        <Grid item xs={12} md={4}>
-          {room && room.round === 0 && isSocketConnected && socketRef.current?.id === room.ownerID && (
-            <Card sx={cardStyle}>
-              <GameParameters room={room} emitStart={emitStart} />
-            </Card>
-          )}
-        </Grid>
-      </Grid>
-      {room && room.settings.numberOfRounds === room.round && !room.inRound && <EndDialog room={room} />}
-    </div>
+        {room && room.round > 0 && !room.inRound && isSocketConnected && (
+          <>
+            <RoundBanner room={room} playerID={playerID} />
+            <ScoreBoard room={room} playerID={playerID} emitRestart={emitRestart} />
+            <WordCloud room={room} socket={socketRef.current} playerID={playerID} />
+          </>
+        )}
+      </Box>
+      {isGameOver(room) && <EndDialog room={room} playerID={playerID} emitRestart={emitRestart} />}
+    </Box>
   );
 }

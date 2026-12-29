@@ -1,109 +1,78 @@
 import React, { useState } from 'react';
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
 import Typography from '@mui/material/Typography';
-import Grid from '@mui/material/Grid';
+import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
+import { tokens, sectionCard, ease } from '../theme';
 
-// Removed makeStyles import to kill the @mui/styles dependency
+const ROUNDS = [3, 5, 10].map(v => ({ value: v, label: String(v) }));
+const DURATIONS = [30, 60, 90, 120].map(v => ({ value: v, label: `${v}s` }));
+const DIFFICULTIES = [
+    { value: 8, label: 'Hard (8)' },
+    { value: 12, label: 'Normal (12)' },
+    { value: 16, label: 'Easy (16)' },
+];
+
+function Segmented({ label, options, value, onChange }) {
+    return (
+        <Box role="radiogroup" aria-label={label}>
+            <Typography variant="caption" component="div" sx={{ color: tokens.inkVariant, mb: 0.75 }}>{label}</Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${options.length}, 1fr)`, gap: 1 }}>
+                {options.map(opt => {
+                    const selected = opt.value === value;
+                    return (
+                        <Box
+                            key={opt.value}
+                            component="button"
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => onChange(opt.value)}
+                            sx={{
+                                height: 36,
+                                borderRadius: 9999,
+                                border: `1px solid ${selected ? tokens.cyan : tokens.hairline}`,
+                                bgcolor: selected ? tokens.cyan : tokens.surfaceLow,
+                                color: selected ? '#fff' : tokens.ink,
+                                font: 'inherit',
+                                fontWeight: 700,
+                                fontSize: 13,
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap',
+                                transition: `transform 90ms ${ease}, background-color 120ms ${ease}`,
+                                '&:active': { transform: 'scale(0.95)' },
+                                '&:focus-visible': { outline: `2px solid ${tokens.primary}`, outlineOffset: 2 },
+                            }}
+                        >
+                            {opt.label}
+                        </Box>
+                    );
+                })}
+            </Box>
+        </Box>
+    );
+}
 
 export default function GameParameters(props) {
-    // Define styles as a plain object for the sx prop
-    const styles = {
-        input: {
-            minWidth: 120, // Slightly increased for better label visibility in v6
-            margin: '5px',
-        },
-        heading: {
-            marginBottom: '10px'
-        }
-    };
-
     const [roundDuration, setRoundDuration] = useState(60);
     const [numberOfRounds, setNumberOfRounds] = useState(5);
     const [numberOfLetters, setNumberOfLetters] = useState(12);
 
-    const startGame = (roundDuration, numberOfRounds, numberOfLetters) => {
-        const settings = {
-            roundDuration,
-            numberOfRounds,
-            numberOfLetters
-        }
-        props.emitStart(settings);
-    }
+    const startGame = () => {
+        props.emitStart({ roundDuration, numberOfRounds, numberOfLetters });
+    };
 
     return (
-        <div>
-            {/* Swapped className for sx prop */}
-            <Typography variant='h5' sx={styles.heading}>
-                Game settings
-            </Typography>
-
-            <Grid
-                container
-                direction="column"
-                spacing={2}
-            >
-                <Grid item>
-                    <FormControl sx={styles.input}>
-                        <InputLabel id="round-label">Rounds</InputLabel>
-                        <Select
-                            labelId="round-label"
-                            id="roundSelect"
-                            value={numberOfRounds}
-                            label="Rounds" // Required in v6 for the label to float correctly
-                            onChange={(event) => { setNumberOfRounds(event.target.value) }}
-                        >
-                            <MenuItem value={3}>3</MenuItem>
-                            <MenuItem value={5}>5</MenuItem>
-                            <MenuItem value={10}>10</MenuItem>
-                        </Select>
-                    </FormControl>
-
-                    <FormControl sx={styles.input}>
-                        <InputLabel id="duration-label">Round time</InputLabel>
-                        <Select
-                            labelId="duration-label"
-                            id="durationSelect"
-                            value={roundDuration}
-                            label="Round time"
-                            onChange={(event) => { setRoundDuration(event.target.value) }}
-                        >
-                            <MenuItem value={30}>30 s</MenuItem>
-                            <MenuItem value={60}>60 s</MenuItem>
-                            <MenuItem value={90}>90 s</MenuItem>
-                            <MenuItem value={120}>120 s</MenuItem>
-                        </Select>
-                    </FormControl>
-
-                    <FormControl sx={styles.input}>
-                        <InputLabel id="difficulty-label">Difficulty</InputLabel>
-                        <Select
-                            labelId="difficulty-label"
-                            id="difficultySelect"
-                            value={numberOfLetters}
-                            label='Difficulty'
-                            onChange={(event) => { setNumberOfLetters(event.target.value) }}
-                        >
-                            <MenuItem value={8}>Hard</MenuItem>
-                            <MenuItem value={12}>Normal</MenuItem>
-                            <MenuItem value={16}>Easy</MenuItem>
-                        </Select>
-                    </FormControl>
-                </Grid>
-
-                <Grid item>
-                    <Button 
-                        variant="contained" 
-                        color="secondary" 
-                        onClick={() => startGame(roundDuration, numberOfRounds, numberOfLetters)}
-                    >
-                        Start game
-                    </Button>
-                </Grid>
-            </Grid>
-        </div>
+        <Box component="section" sx={sectionCard}>
+            <Typography variant="h5" component="h2" sx={{ mb: 2 }}>Game Settings</Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
+                <Segmented label="Rounds" options={ROUNDS} value={numberOfRounds} onChange={setNumberOfRounds} />
+                <Segmented label="Round Time" options={DURATIONS} value={roundDuration} onChange={setRoundDuration} />
+                <Segmented label="Difficulty (Tray Letters)" options={DIFFICULTIES} value={numberOfLetters} onChange={setNumberOfLetters} />
+            </Box>
+            <Button variant="contained" size="large" fullWidth startIcon={<PlayArrowRounded />} onClick={startGame} sx={{ mt: 2.5 }}>
+                Start Game
+            </Button>
+        </Box>
     );
 }

@@ -1,51 +1,63 @@
 import React from 'react';
-import Accordion from '@mui/material/Accordion';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import AccordionSummary from '@mui/material/AccordionSummary';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import ExpandMore from '@mui/icons-material/ExpandMore';
+import SportsEsportsOutlined from '@mui/icons-material/SportsEsportsOutlined';
+import { tokens, mutedCard, fonts } from '../theme';
 
-export default function GameRules() {
+const RULES = {
+  howToPlay: {
+    title: 'How to Play',
+    items: [
+      'Tap letters from your tray to spell nouns of 3 or more letters.',
+      'Every valid word scores 20 pts per letter. Find it first for +50.',
+      'Words of 5 or more letters earn a +300 bonus. Beat the clock!',
+    ],
+  },
+  scoring: {
+    title: 'Scoring Rules',
+    items: [
+      '20 pts × letter count for every valid noun you build.',
+      '+50 bonus points for finding a word first in the round.',
+      '+300 bonus points for words of 5 or more letters.',
+    ],
+  },
+};
 
-    return (
-        <div>
-            <Accordion style={{ maxWidth: '70vw' }}>
-                <AccordionSummary
-                    expandIcon={<ExpandMore />}
-                    aria-controls="panel1a-content"
-                    id="panel1a-header"
-                >
-                    <Typography>About</Typography>
-                </AccordionSummary>
-                <AccordionDetails>
-                    <Typography>
-                        <strong>Wordathon</strong> is a scrabble-like fun online multiplayer game. Create a game room and invite your friends on any device or platform.
-                    </Typography>
-                </AccordionDetails>
-            </Accordion>
+export default function GameRules({ variant = 'howToPlay' }) {
+  const { title, items } = RULES[variant];
 
-            <Accordion style={{ maxWidth: '70vw' }}>
-                <AccordionSummary
-                    expandIcon={<ExpandMore />}
-                    aria-controls="panel2a-content"
-                    id="panel2a-header"
-                >
-                    <Typography>Game rules</Typography>
-                </AccordionSummary>
-                <AccordionDetails>
-                    <div style={{ textAlign: 'left' }}>
-                        <p>The main goal of the game is to <strong>form nouns</strong> from the provided letters. The more words and the longer words, the better!</p>
-                        <h3>For each existing noun you receive:</h3>
-                        <ul>
-                            <li><span style={{ color: '#ffffff', backgroundColor: '#ff9900' }}>20 points</span> <strong>X</strong> the letter count</li>
-                            <li><span style={{ color: '#ffffff', backgroundColor: '#339966' }}>extra 50 points</span> for finding it as a first player in the round</li>
-                            <li><span style={{ color: '#ffffff', backgroundColor: 'hotpink' }}>extra 300 points</span> for <em>5 or more</em> lettered word</li>
-                        </ul>
-                        <p>Enjoy!</p>
-                    </div>
-                </AccordionDetails>
-            </Accordion>
-
-        </div>
-    );
+  return (
+    <Box component="section" sx={mutedCard}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+        <SportsEsportsOutlined sx={{ color: tokens.primary, fontSize: 22 }} />
+        <Typography variant="h5" component="h2">{title}</Typography>
+      </Box>
+      <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+        {items.map((text, i) => (
+          <Box component="li" key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+            <Box
+              aria-hidden
+              sx={{
+                flexShrink: 0,
+                width: 24,
+                height: 24,
+                mt: '-1px',
+                borderRadius: 9999,
+                bgcolor: tokens.primaryTint,
+                color: tokens.onPrimaryTint,
+                fontFamily: fonts.mono,
+                fontWeight: 700,
+                fontSize: 12,
+                display: 'grid',
+                placeItems: 'center',
+              }}
+            >
+              {i + 1}
+            </Box>
+            <Typography variant="body2" sx={{ color: tokens.ink }}>{text}</Typography>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
 }
