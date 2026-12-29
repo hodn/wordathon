@@ -57,7 +57,17 @@ export default function Gameplay(props) {
         socket.on("evaluationReply", (reply) => {
             setDefinition(reply.definitions ? reply.definitions[0] : "");
             setTimeout(() => setDefinition(null), 3000);
-            setEvaluations(evaluations => [...evaluations, reply]);
+            // One chip per word: a word can come back more than once (double tap on Send,
+            // re-submitting it, or re-submitting after a reconnect gave us a new player ID).
+            // Keep the first chip, upgrading its result if a later reply is better.
+            setEvaluations(evaluations => {
+                const existing = evaluations.findIndex(e => e.word === reply.word);
+                if (existing === -1) return [...evaluations, reply];
+                if (reply.result <= evaluations[existing].result) return evaluations;
+                const next = [...evaluations];
+                next[existing] = { ...evaluations[existing], ...reply };
+                return next;
+            });
         });
 
         // Cleanup listener on unmount
