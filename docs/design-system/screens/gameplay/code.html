@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wordathon — Gameplay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-cyan': '#00838F',
+        'brand-orange': '#FF3D00',
+        'tile-ink': '#021F29',
+        'light-primary': '#006872',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#00838F',
+        'light-on-primary-container': '#FFFFFF',
+        'light-primary-tint': '#CDF8FF',
+        'light-on-primary-tint': '#00363C',
+        'light-secondary': '#B02700',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE9',
+        'light-on-secondary-container': '#621100',
+        'light-tertiary': '#304A55',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E7F3F5',
+        'light-on-tertiary-container': '#19343E',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-success': '#006872',
+        'light-warning': '#B02700',
+        'light-danger': '#BA1A1A',
+        'light-background': '#FAFCFF',
+        'light-on-background': '#021F29',
+        'light-surface': '#FAFCFF',
+        'light-surface-dim': '#D9E5E6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F6F7',
+        'light-surface-container': '#E7EFF1',
+        'light-surface-container-high': '#DCE6E8',
+        'light-surface-container-highest': '#D2DFE2',
+        'light-on-surface': '#021F29',
+        'light-surface-variant': '#E7EFF1',
+        'light-on-surface-variant': '#3E494A',
+        'light-outline': '#6E797B',
+        'light-outline-variant': '#BDC9CA',
+        'light-inverse-surface': '#19343E',
+        'light-inverse-on-surface': '#DFF4FF',
+        'light-inverse-primary': '#75D5E2',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#75D5E2',
+        'dark-on-primary': '#00363C',
+        'dark-primary-container': '#00838F',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-primary-tint': '#004F56',
+        'dark-on-primary-tint': '#CDF8FF',
+        'dark-secondary': '#FFB4A2',
+        'dark-on-secondary': '#621100',
+        'dark-secondary-container': '#8A1D00',
+        'dark-on-secondary-container': '#FFEDE9',
+        'dark-tertiary': '#AFCBD8',
+        'dark-on-tertiary': '#19343E',
+        'dark-tertiary-container': '#304A55',
+        'dark-on-tertiary-container': '#DFF4FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#75D5E2',
+        'dark-warning': '#FFB4A2',
+        'dark-danger': '#FFB4AB',
+        'dark-background': '#00161E',
+        'dark-on-background': '#CBE7F5',
+        'dark-surface': '#00161E',
+        'dark-surface-dim': '#00161E',
+        'dark-surface-bright': '#233D47',
+        'dark-surface-container-lowest': '#001017',
+        'dark-surface-container-low': '#021F29',
+        'dark-surface-container': '#05232D',
+        'dark-surface-container-high': '#122D38',
+        'dark-surface-container-highest': '#1E3843',
+        'dark-on-surface': '#CBE7F5',
+        'dark-surface-variant': '#3E494A',
+        'dark-on-surface-variant': '#BDC9CA',
+        'dark-outline': '#879394',
+        'dark-outline-variant': '#3E494A',
+        'dark-inverse-surface': '#CBE7F5',
+        'dark-inverse-on-surface': '#19343E',
+        'dark-inverse-primary': '#006972',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+        'tile-gap': '8px',
+        'card-pad': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.15px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-timer': ['20px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-score': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'tile-tap': '90ms',
+        'word-submit': '200ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'tile-tap': '0ms',
+        'word-submit': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tile-tap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'word-submit': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Gameplay HUD Bar -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <!-- Player Score Pill -->
+        <div class="flex items-center gap-gutter-xs rounded-full bg-light-primary-tint text-light-on-primary-tint px-gutter-md py-gutter-xs">
+          <span class="font-label text-label-md" data-design-text-token="label-md">You</span>
+          <span class="font-mono text-mono-score tabular-nums" data-design-text-token="mono-score">46</span>
+        </div>
+
+        <!-- Countdown Timer & Round -->
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">R2/5</span>
+          <div class="inline-flex items-center gap-gutter-xs rounded-full bg-light-secondary text-light-on-secondary px-gutter-md py-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">timer</span>
+            <span class="font-mono text-mono-timer tabular-nums" data-design-text-token="mono-timer">0:42</span>
+          </div>
+        </div>
+
+        <!-- Opponent Score Pill -->
+        <div class="flex items-center gap-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant px-gutter-md py-gutter-xs">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Leo</span>
+          <span class="font-mono text-mono-score tabular-nums" data-design-text-token="mono-score">38</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Middle Word Arena -->
+    <main class="flex-1 flex flex-col gap-gutter-md px-page-margin py-gutter-md">
+
+      <!-- Definition Feedback Toast -->
+      <div class="bg-light-primary-tint text-light-on-primary-tint rounded px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">menu_book</span>
+        <p class="font-body text-body-md leading-snug" data-design-text-token="body-md">
+          <strong class="font-label">SPARKLE:</strong> to shine brightly with flashes of light.
+        </p>
+      </div>
+
+      <!-- Submitted Word Chips Well -->
+      <section class="flex-1 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-card-pad flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Your Words (5)</h1>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan"></span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Unique</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-orange ml-gutter-xs"></span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Shared</span>
+          </div>
+        </div>
+
+        <div id="word-chips" class="flex flex-wrap gap-gutter-sm items-start">
+          <!-- Valid Unique Word -->
+          <!-- COMPONENT: chip-action -->
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-primary-tint text-light-on-primary-tint px-gutter-md py-gutter-xs transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-label text-label-lg tracking-wide" data-design-text-token="label-lg">SPARKLE</span>
+            <span class="font-mono text-mono-score" data-design-text-token="mono-score">+18</span>
+          </button>
+
+          <button type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-primary-tint text-light-on-primary-tint px-gutter-md py-gutter-xs transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-label text-label-lg tracking-wide" data-design-text-token="label-lg">PLANET</span>
+            <span class="font-mono text-mono-score" data-design-text-token="mono-score">+12</span>
+          </button>
+
+          <!-- Shared / Duplicate Word -->
+          <!-- COMPONENT: chip-shared -->
+          <button data-component-id="chip-shared" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-gutter-xs transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-label text-label-lg tracking-wide" data-design-text-token="label-lg">STAR</span>
+            <span class="font-mono text-mono-score" data-design-text-token="mono-score">+4</span>
+          </button>
+
+          <button type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-primary-tint text-light-on-primary-tint px-gutter-md py-gutter-xs transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-label text-label-lg tracking-wide" data-design-text-token="label-lg">PEARL</span>
+            <span class="font-mono text-mono-score" data-design-text-token="mono-score">+8</span>
+          </button>
+
+          <!-- Invalid Word -->
+          <button type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-gutter-xs line-through">
+            <span class="font-label text-label-md tracking-wide" data-design-text-token="label-md">PLAK</span>
+            <span class="font-mono text-label-sm" data-design-text-token="label-sm">0</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Thumb-Zone Word Slot & Letter Tray -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-md">
+
+      <!-- Active Word Slot -->
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm min-h-[56px]">
+        <div id="active-word-slot" class="flex items-center gap-gutter-xs flex-wrap">
+          <!-- COMPONENT: letter-tile-placed -->
+          <button data-component-id="letter-tile-placed" data-component-type="letter-tile" data-component-variant="placed" type="button" aria-label="Remove letter L from word" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-headline text-title-lg leading-none" data-design-text-token="title-lg">L</span>
+          </button>
+          <button type="button" aria-label="Remove letter A from word" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-headline text-title-lg leading-none" data-design-text-token="title-lg">A</span>
+          </button>
+          <button type="button" aria-label="Remove letter T from word" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-headline text-title-lg leading-none" data-design-text-token="title-lg">T</span>
+          </button>
+          <button type="button" aria-label="Remove letter E from word" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-headline text-title-lg leading-none" data-design-text-token="title-lg">E</span>
+          </button>
+        </div>
+        <span class="font-mono text-mono-score text-light-primary shrink-0" data-design-text-token="mono-score">+6 pts</span>
+      </div>
+
+      <!-- 12-Letter Tray (4x3 Thumb Grid) -->
+      <div class="grid grid-cols-4 gap-tile-gap justify-items-center">
+        <!-- Row 1 -->
+        <!-- COMPONENT: letter-tile-default -->
+        <button data-component-id="letter-tile-default" data-component-type="letter-tile" data-component-variant="default" type="button" aria-label="Letter S, 1 point" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">S</span>
+          <span class="absolute bottom-1 right-1.5 font-mono text-label-sm leading-none text-light-on-surface-variant" data-design-text-token="label-sm">1</span>
+        </button>
+
+        <button type="button" aria-label="Letter P, 3 points" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">P</span>
+          <span class="absolute bottom-1 right-1.5 font-mono text-label-sm leading-none text-light-on-surface-variant" data-design-text-token="label-sm">3</span>
+        </button>
+
+        <!-- Used Tile Well -->
+        <!-- COMPONENT: letter-tile-used -->
+        <button data-component-id="letter-tile-used" data-component-type="letter-tile" data-component-variant="used" type="button" disabled aria-label="Letter A already placed" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container text-light-on-surface-variant border border-dashed border-light-outline-variant cursor-not-allowed opacity-50">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">A</span>
+        </button>
+
+        <button type="button" aria-label="Letter R, 1 point" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">R</span>
+          <span class="absolute bottom-1 right-1.5 font-mono text-label-sm leading-none text-light-on-surface-variant" data-design-text-token="label-sm">1</span>
+        </button>
+
+        <!-- Row 2 -->
+        <!-- COMPONENT: letter-tile-bonus -->
+        <button data-component-id="letter-tile-bonus" data-component-type="letter-tile" data-component-variant="bonus" type="button" aria-label="Bonus Letter K, 5 points, double letter" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="absolute -top-2 -right-1 bg-light-secondary text-light-on-secondary rounded-full px-1.5 font-label text-label-sm leading-tight" data-design-text-token="label-sm">2X</span>
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">K</span>
+          <span class="absolute bottom-1 right-1.5 font-mono text-label-sm leading-none text-light-on-secondary-container" data-design-text-token="label-sm">5</span>
+        </button>
+
+        <button type="button" disabled aria-label="Letter L already placed" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container text-light-on-surface-variant border border-dashed border-light-outline-variant cursor-not-allowed opacity-50">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">L</span>
+        </button>
+
+        <button type="button" disabled aria-label="Letter E already placed" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container text-light-on-surface-variant border border-dashed border-light-outline-variant cursor-not-allowed opacity-50">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">E</span>
+        </button>
+
+        <button type="button" aria-label="Letter N, 1 point" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">N</span>
+          <span class="absolute bottom-1 right-1.5 font-mono text-label-sm leading-none text-light-on-surface-variant" data-design-text-token="label-sm">1</span>
+        </button>
+
+        <!-- Row 3 -->
+        <button type="button" disabled aria-label="Letter T already placed" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container text-light-on-surface-variant border border-dashed border-light-outline-variant cursor-not-allowed opacity-50">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">T</span>
+        </button>
+
+        <button type="button" aria-label="Letter B, 3 points" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">B</span>
+          <span class="absolute bottom-1 right-1.5 font-mono text-label-sm leading-none text-light-on-surface-variant" data-design-text-token="label-sm">3</span>
+        </button>
+
+        <button type="button" aria-label="Letter O, 1 point" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">O</span>
+          <span class="absolute bottom-1 right-1.5 font-mono text-label-sm leading-none text-light-on-surface-variant" data-design-text-token="label-sm">1</span>
+        </button>
+
+        <button type="button" aria-label="Letter D, 2 points" class="relative inline-flex items-center justify-center w-full h-12 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="font-headline text-headline-md leading-none" data-design-text-token="headline-md">D</span>
+          <span class="absolute bottom-1 right-1.5 font-mono text-label-sm leading-none text-light-on-surface-variant" data-design-text-token="label-sm">2</span>
+        </button>
+      </div>
+
+      <!-- Action Controls Row -->
+      <div class="flex items-center gap-gutter-sm">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Shuffle letter tray" class="inline-flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shuffle</span>
+        </button>
+
+        <!-- COMPONENT: button-tertiary -->
+        <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-gutter-lg py-gutter-md transition-colors duration-tile-tap ease-tile-tap hover:bg-light-surface-container active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">backspace</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Delete</span>
+        </button>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container px-gutter-xl py-gutter-md shadow-sm transition-transform duration-tile-tap ease-tile-tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Play Word</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+        </button>
+      </div>
+
+    </footer>
+
+  </div>
+
+
+</body></html>
